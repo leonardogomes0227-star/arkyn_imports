@@ -40,8 +40,9 @@ export function useOrders() {
 export function useAllProducts() {
   const [items, setItems] = useState<Product[]>([])
   const reload = useCallback(async () => {
-    const { data } = await supabase!.from('products').select('*').order('brand')
-    setItems((data as Product[]) ?? [])
+    const [{ data }, { data: st }] = await Promise.all([supabase!.from('products').select('*').order('brand'), supabase!.from('settings').select('value').eq('id', 1).maybeSingle()])
+    const pyr = (st?.value as { pyramids?: Record<string, Product['pyramid']> } | undefined)?.pyramids ?? {}
+    setItems(((data as Product[]) ?? []).map(p => (pyr[p.id] ? { ...p, pyramid: pyr[p.id] } : p)))
   }, [])
   useEffect(() => { reload() }, [reload])
   return { items, setItems, reload }

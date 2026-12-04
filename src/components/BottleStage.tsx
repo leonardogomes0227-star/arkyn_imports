@@ -7,8 +7,8 @@ import { noteImg, tiersOf } from './NotePyramid'
 export interface StageNote { note: string; img: string; tier?: string }
 
 /** Até 3 ingredientes com foto real, um de cada camada quando dá. Só rotula "Saída/Corpo/Fundo" se a marca confirmou a pirâmide. */
-export function stageNotes(p: Pick<Product, 'id' | 'notes'>, max = 3): StageNote[] {
-  const t = tiersOf(p), official = !!PYRAMIDS[p.id], names = ['Saída', 'Corpo', 'Fundo']
+export function stageNotes(p: Pick<Product, 'id' | 'notes' | 'pyramid'>, max = 3): StageNote[] {
+  const t = tiersOf(p), official = !!PYRAMIDS[p.id] || !!(p.pyramid && (p.pyramid.top?.length || p.pyramid.heart?.length || p.pyramid.base?.length)), names = ['Saída', 'Corpo', 'Fundo']
   const out: StageNote[] = []
   for (let i = 0; i < 3; i++) {
     const n = t[i].find(x => noteImg(x) && !out.some(o => o.note === x))

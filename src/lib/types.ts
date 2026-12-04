@@ -11,6 +11,7 @@ export interface Product {
   gender: Gender
   family?: string
   notes?: string[]
+  pyramid?: { top: string[]; heart: string[]; base: string[] } | null // pirâmide escolhida no painel (saída, corpo, fundo)
   tags?: string[] // perfil usado no quiz: doce, amadeirado, fresco, floral, especiado, intenso, dia, noite
   image?: string
   images?: string[] // fotos extras (galeria e troca no hover), quando o cadastro tiver
@@ -22,6 +23,7 @@ export interface Product {
 }
 
 export interface Settings {
+  pyramids?: Record<string, { top: string[]; heart: string[]; base: string[] }> // pirâmides escolhidas no painel, por produto
   whatsapp: string
   pickupAddress: string
   freeShippingFrom: number

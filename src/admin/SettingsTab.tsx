@@ -9,7 +9,8 @@ export default function SettingsTab() {
   useEffect(() => { supabase!.from('settings').select('value').eq('id', 1).maybeSingle().then(({ data }) => data?.value && setS({ ...DEFAULT_SETTINGS, ...(data.value as Settings) })) }, [])
   async function save(e: FormEvent) {
     e.preventDefault()
-    const { error } = await supabase!.from('settings').upsert({ id: 1, value: s })
+    const { data: cur } = await supabase!.from('settings').select('value').eq('id', 1).maybeSingle()
+    const { error } = await supabase!.from('settings').upsert({ id: 1, value: { ...s, pyramids: (cur?.value as Settings | undefined)?.pyramids ?? s.pyramids } })
     setMsg(error ? error.message : 'Configurações salvas. Já valem na loja.')
   }
   const city = (i: number, patch: Partial<Settings['shipping'][number]>) => setS({ ...s, shipping: s.shipping.map((y, j) => j === i ? { ...y, ...patch } : y) })
