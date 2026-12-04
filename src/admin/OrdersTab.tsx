@@ -3,6 +3,8 @@ import { supabase } from '../lib/supabase'
 import { brl } from '../lib/store'
 import { PAID, STATUS, statusLabel, useAllProducts, useOrders, waLink, type Order } from './shared'
 
+const NEXT: Record<string, [string, string]> = { pending: ['paid', 'Confirmar pagamento'], paid: ['separating', 'Começar a separar'], separating: ['shipped', 'Marcar como enviado / pronto'], shipped: ['delivered', 'Marcar como concluído'] }
+
 export default function OrdersTab() {
   const { orders, setOrders, loading, reload } = useOrders()
   const { items: products, reload: reloadProducts } = useAllProducts()
@@ -50,6 +52,7 @@ export default function OrdersTab() {
         </div>
         <span><button className="btn ghost" onClick={reload}>ATUALIZAR</button></span>
       </div>
+      <div className="ord-chips">{([['', 'Todos'], ['pending', 'A pagar'], ['paid', 'Pagos'], ['separating', 'Separando'], ['shipped', 'Enviados']] as const).map(([v, l]) => <button key={v} type="button" className={status === v ? 'on' : ''} onClick={() => setStatus(v)}>{l}{v ? ` (${orders.filter(o => o.status === v).length})` : ` (${orders.length})`}</button>)}</div>
       {!shown.length && <p className="muted">Nenhum pedido encontrado.</p>}
       {shown.map(o => (
         <div className="adm-card" key={o.id}>
@@ -74,6 +77,7 @@ export default function OrdersTab() {
               <p className="muted">
                 {o.shipping ? `Frete ${brl(Number(o.shipping))} · ` : ''}{o.discount ? `Desconto ${brl(Number(o.discount))}${o.coupon ? ` (${o.coupon})` : ''} · ` : ''}Total {brl(Number(o.total))}
               </p>
+              {NEXT[o.status] && <div className="adm-row" style={{ justifyContent: 'flex-start', gap: 8 }}><button className="btn" onClick={() => changeStatus(o, NEXT[o.status][0])}>{NEXT[o.status][1].toUpperCase()}</button>{o.status !== 'delivered' && <button className="btn ghost" onClick={() => confirm('Cancelar este pedido?') && changeStatus(o, 'canceled')}>CANCELAR PEDIDO</button>}</div>}
               <div className="adm-grid">
                 <label className="lbl">Status<select value={o.status} onChange={e => changeStatus(o, e.target.value)}>{STATUS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
                 <label className="lbl">Código de rastreio<input defaultValue={o.tracking ?? ''} onBlur={e => e.target.value !== (o.tracking ?? '') && patch(o, { tracking: e.target.value })} /></label>

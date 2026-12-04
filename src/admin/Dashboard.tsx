@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { supabase } from '../lib/supabase'
 import { brl } from '../lib/store'
 import { photoOf } from '../lib/cutouts'
 import { LOW_STOCK, PAID, statusLabel, useAllProducts, useOrders } from './shared'
@@ -13,6 +14,8 @@ export default function Dashboard({ go }: { go: (t: string) => void }) {
   const { orders, loading } = useOrders()
   const { items: products } = useAllProducts()
   const [days, setDays] = useState(30)
+  const [cfg, setCfg] = useState<{ payment: boolean; shipping: boolean } | null>(null)
+  useEffect(() => { supabase!.auth.getSession().then(({ data }) => { const t = data.session?.access_token; if (t) fetch('/api/status', { headers: { Authorization: `Bearer ${t}` } }).then(r => (r.ok ? r.json() : null)).then(setCfg).catch(() => null) }) }, [])
 
   const d = useMemo(() => {
     const now = Date.now(), since = now - days * 86400000, before = since - days * 86400000
@@ -53,6 +56,7 @@ export default function Dashboard({ go }: { go: (t: string) => void }) {
   if (loading) return <p className="muted">Carregando…</p>
   return (
     <div className="dsh">
+      {cfg && (!cfg.payment || !cfg.shipping) && <div className="dsh-todo"><b>Falta ativar para vender pelo site:</b><ul>{!cfg.payment && <li>Pagamento (Mercado Pago): sem isso o botão de pagar não funciona. Mande o Access Token de produção.</li>}{!cfg.shipping && <li>Frete exato (Melhor Envio): sem isso o site usa uma tabela de valores estimados.</li>}</ul></div>}
       <div className="dsh-hello">
         <div>
           <h2>{hi}! 👋</h2>
