@@ -11,7 +11,9 @@ import { NOTE_FILES } from '../lib/noteImgs'
 // (cítricas e frutas na saída, flores e especiarias no corpo, doces e madeiras no fundo).
 const TIER_OF: Record<string, 0 | 1 | 2> = { citricas: 0, frutas: 0, flores: 1, especiarias: 1, doces: 2, madeiras: 2 }
 
-export function tiersOf(p: Pick<Product, 'id' | 'notes'>): [string[], string[], string[]] {
+export function tiersOf(p: Pick<Product, 'id' | 'notes' | 'pyramid'>): [string[], string[], string[]] {
+  const mine = p.pyramid
+  if (mine && (mine.top?.length || mine.heart?.length || mine.base?.length)) return [mine.top ?? [], mine.heart ?? [], mine.base ?? []]
   const off = PYRAMIDS[p.id]
   if (off) return [off.top, off.heart, off.base]
   const t: [string[], string[], string[]] = [[], [], []]
@@ -30,7 +32,7 @@ const LABELS = ['Notas de saída', 'Notas de corpo', 'Notas de fundo']
 const HINTS = ['Os primeiros minutos', 'Algumas horas depois', 'O que fica na pele']
 const MAX = [1, 2, 3]   // quantas fotos cabem em cada camada (a ponta é estreita)
 
-export default function NotePyramid({ p, compact = false }: { p: Pick<Product, 'id' | 'notes'>; compact?: boolean }) {
+export default function NotePyramid({ p, compact = false }: { p: Pick<Product, 'id' | 'notes' | 'pyramid'>; compact?: boolean }) {
   const [on, setOn] = useState<number | null>(null)
   const tiers = tiersOf(p)
   if (!tiers.some(t => t.length)) return null

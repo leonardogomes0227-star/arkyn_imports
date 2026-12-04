@@ -3,9 +3,13 @@ import { supabase } from '../lib/supabase'
 import { SEED_PRODUCTS } from '../lib/seed'
 import { brl } from '../lib/store'
 import type { Category, Gender, Product } from '../lib/types'
+import PyramidEditor, { emptyPyr, notesOf } from './PyramidEditor'
+import { tiersOf } from '../components/NotePyramid'
+import type { Settings } from '../lib/types'
 import { list, LOW_STOCK, slug, useAllProducts } from './shared'
 
 const EMPTY: Product = { id: '', name: '', brand: '', price: 0, stock: 0, category: 'masculino', gender: 'masculino', family: '', notes: [], tags: [], image: '', active: true, featured: false, old_price: null, description: '', cost: null }
+const TAGS = ['doce', 'amadeirado', 'fresco', 'floral', 'especiado', 'intenso', 'dia', 'noite']
 const CATS: [Category, string][] = [['masculino', 'Masculino'], ['feminino', 'Feminino'], ['splash', 'Splash/Miniatura'], ['skincare', 'Skincare']]
 
 export default function ProductsTab({ stockMode = false }: { stockMode?: boolean }) {
@@ -25,48 +29,43 @@ export default function ProductsTab({ stockMode = false }: { stockMode?: boolean
   async function save(e: FormEvent) {
     e.preventDefault()
     if (!edit) return
-    const row: Product = { ...edit, id: isNew ? slug(`${edit.brand} ${edit.name}`) : edit.id, old_price: edit.old_price || null }
+    const pyr = edit.pyramid ?? emptyPyr()
+    const row: Product = { ...edit, id: isNew ? slug(`${edit.brand} ${edit.name}`) : edit.id, old_price: edit.old_price || null, notes: notesOf(pyr).length ? notesOf(pyr) : edit.notes }
+    delete row.pyramid // a pirâmide fica guardada nas configurações da loja (não precisa mexer no banco)
     if (row.cost) row.cost = Number(row.cost); else delete row.cost // só envia custo quando preenchido (coluna criada por supabase/ferramentas.sql)
     const { error } = await supabase!.from('products').upsert(row)
     if (error) return setMsg(error.message + ' — se falar de coluna, rode supabase/painel-completo.sql')
+    {
+      const { data: cur } = await supabase!.from('settings').select('value').eq('id', 1).maybeSingle()
+      const val = (cur?.value ?? {}) as Settings, all = { ...(val.pyramids ?? {}) }
+      if (notesOf(pyr).length) all[row.id] = pyr; else delete all[row.id]
+      const r = await supabase!.from('settings').upsert({ id: 1, value: { ...val, pyramids: all } })
+      if (r.error) return setMsg('Produto salvo, mas a pirâmide não: ' + r.error.message)
+    }
     setEdit(null); setMsg(''); reload()
   }
   async function remove(id: string) { if (confirm('Excluir este produto?')) { await supabase!.from('products').delete().eq('id', id); reload() } }
-  // Foto nova com a mesma estética da loja: o próprio navegador tira o fundo (sem custo), corta as sobras,
-  // padroniza o tamanho e envia para recortes/. Se falhar, envia a original (no bilhete o fundo branco "some").
-  const [autoCut, setAutoCut] = useState(true)
+  // Foto nova no padrão da loja: a foto inteira, centralizada num quadrado branco (igual aos outros perfumes).
   const [cutting, setCutting] = useState(false)
-  async function toCleanWebp(blob: Blob): Promise<Blob> {
-    const bmp = await createImageBitmap(blob)
-    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height
-    const g = c.getContext('2d')!; g.drawImage(bmp, 0, 0)
-    const d = g.getImageData(0, 0, c.width, c.height).data
-    let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0
-    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
-    if (x1 <= x0 || y1 <= y0) return blob
-    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(1, 1200 / Math.max(w, h))
-    const o = document.createElement('canvas'); o.width = Math.round(w * k); o.height = Math.round(h * k)
-    o.getContext('2d')!.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height)
-    return await new Promise(r => o.toBlob(b => r(b ?? blob), 'image/webp', 0.9))
+  async function toStoreSquare(file: File): Promise<Blob> {
+    const bmp = await createImageBitmap(file)
+    const S = 1000, pad = 0.06, k = Math.min((S * (1 - pad * 2)) / bmp.width, (S * (1 - pad * 2)) / bmp.height)
+    const c = document.createElement('canvas'); c.width = S; c.height = S
+    const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, S, S)
+    const w = bmp.width * k, h = bmp.height * k
+    g.drawImage(bmp, (S - w) / 2, (S - h) / 2, w, h)
+    return await new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('falhou'))), 'image/webp', 0.9))
   }
   async function upload(file: File) {
-    const base = `${Date.now()}-${slug(file.name.replace(/\.[^.]+$/, ''))}`
-    let body: Blob = file, name = `${base}.${file.name.split('.').pop()}`
-    if (autoCut) {
-      setCutting(true); setMsg('Tirando o fundo da foto… pode levar uns 20 segundos na primeira vez.')
-      try {
-        const { removeBackground } = await import('@imgly/background-removal')
-        body = await toCleanWebp(await removeBackground(file, { output: { format: 'image/png' } }))
-        name = `recortes/${base}.webp`
-        setMsg('')
-      } catch {
-        setMsg('Não deu para tirar o fundo automaticamente; enviei a foto original. Prefira foto com fundo branco.')
-      }
-      setCutting(false)
-    }
-    const { error } = await supabase!.storage.from('produtos').upload(name, body, { contentType: body.type || undefined })
-    if (error) return setMsg(error.message)
-    setEdit(x => x && { ...x, image: supabase!.storage.from('produtos').getPublicUrl(name).data.publicUrl })
+    setCutting(true); setMsg('Ajustando a foto…')
+    try {
+      const body = await toStoreSquare(file)
+      const name = `recortes/${Date.now()}-${slug(file.name.replace(/\.[^.]+$/, ''))}.webp`
+      const { error } = await supabase!.storage.from('produtos').upload(name, body, { contentType: 'image/webp' })
+      if (error) { setMsg(error.message); setCutting(false); return }
+      setEdit(x => x && { ...x, image: supabase!.storage.from('produtos').getPublicUrl(name).data.publicUrl }); setMsg('')
+    } catch { setMsg('Não consegui ler essa foto. Tente outra (JPG ou PNG).') }
+    setCutting(false)
   }
   async function importSeed() {
     if (!confirm(`Importar ${SEED_PRODUCTS.length} produtos de exemplo?`)) return
@@ -99,10 +98,10 @@ export default function ProductsTab({ stockMode = false }: { stockMode?: boolean
           <label>Família olfativa<input value={edit.family ?? ''} onChange={e => setEdit({ ...edit, family: e.target.value })} /></label>
         </div>
         <label>Descrição<textarea rows={3} value={edit.description ?? ''} onChange={e => setEdit({ ...edit, description: e.target.value })} /></label>
-        <label>Notas (separadas por vírgula)<input value={(edit.notes ?? []).join(', ')} onChange={e => setEdit({ ...edit, notes: list(e.target.value) })} /></label>
-        <label>Perfil para filtros e quiz (doce, amadeirado, fresco, floral, especiado, intenso, dia, noite)<input value={(edit.tags ?? []).join(', ')} onChange={e => setEdit({ ...edit, tags: list(e.target.value) })} /></label>
+        <PyramidEditor id={isNew ? slug(`${edit.brand} ${edit.name}`) : edit.id} value={edit.pyramid ?? emptyPyr()} onChange={v => setEdit({ ...edit, pyramid: v })} />
+        <div className="pyr-tags"><p className="pyr-ttl">Perfil do perfume</p><p className="muted">Marque o que combina. É o que faz ele aparecer no quiz e nos filtros.</p><div>{TAGS.map(t => <button type="button" key={t} className={(edit.tags ?? []).includes(t) ? 'on' : ''} onClick={() => setEdit({ ...edit, tags: (edit.tags ?? []).includes(t) ? (edit.tags ?? []).filter(x => x !== t) : [...(edit.tags ?? []), t] })}>{t}</button>)}</div></div>
         <label>Foto<input type="file" accept="image/*" disabled={cutting} onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></label>
-        <label className="chk"><input type="checkbox" checked={autoCut} onChange={e => setAutoCut(e.target.checked)} /> Tirar o fundo automaticamente (recomendado)</label>
+        <p className="muted">Envie a foto do frasco com a caixa. O site coloca ela inteira num quadrado branco, igual aos outros.</p>
         {edit.image && <div className="adm-prev"><small>Como vai aparecer na loja</small><span><img src={edit.image} alt="" /></span></div>}
         <label className="chk"><input type="checkbox" checked={edit.active !== false} onChange={e => setEdit({ ...edit, active: e.target.checked })} /> Visível na loja</label>
         <label className="chk"><input type="checkbox" checked={!!edit.featured} onChange={e => setEdit({ ...edit, featured: e.target.checked })} /> Destaque na Home</label>
@@ -137,7 +136,7 @@ export default function ProductsTab({ stockMode = false }: { stockMode?: boolean
             {!stockMode && <>
               <button className="link" onClick={() => quick(p, { active: p.active === false })}>{p.active === false ? 'Mostrar' : 'Ocultar'}</button>
               <button className="link" onClick={() => quick(p, { featured: !p.featured })}>{p.featured ? 'Tirar destaque' : 'Destacar'}</button>
-              <button className="link" onClick={() => { setEdit(p); setIsNew(false) }}>Editar</button>
+              <button className="link" onClick={() => { setEdit({ ...p, pyramid: p.pyramid ?? (() => { const t = tiersOf(p); return { top: t[0], heart: t[1], base: t[2] } })() }); setIsNew(false) }}>Editar</button>
               <button className="link" onClick={() => duplicate(p)}>Duplicar</button>
               <button className="link" onClick={() => remove(p.id)}>Excluir</button>
             </>}

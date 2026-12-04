@@ -23,10 +23,11 @@ export const useStore = () => useContext(StoreCtx)
 export const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS)
+  const [rawProducts, setProducts] = useState<Product[]>(SEED_PRODUCTS)
   const [open, setOpen] = useState(false)
   const [ready, setReady] = useState(!(url && key)) // sem banco configurado, os dados de exemplo já são os finais
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
+  const products = useMemo(() => rawProducts.map(p => (settings.pyramids?.[p.id] ? { ...p, pyramid: settings.pyramids[p.id] } : p)), [rawProducts, settings.pyramids])
   const [cart, setCart] = useState<CartItem[]>(() => {
     try { return JSON.parse(localStorage.getItem('cart') || '[]') } catch { return [] }
   })

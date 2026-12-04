@@ -148,3 +148,22 @@
 .stk-list .qty input { width:60px; height:44px; text-align:center; border:1px solid #d6cfbb; border-radius:12px; font-size:18px; font-weight:800; background:#fff }
 .stk-list .none { display:block; padding:22px; text-align:center; color:var(--a-mute); grid-template-columns:none }
 @media (max-width:560px) { .stk-list li { grid-template-columns:48px minmax(0,1fr); } .stk-list img, .stk-list li > i { width:48px; height:48px } .stk-list .qty { grid-column:1 / -1; justify-content:flex-end } .stk-list .qty button { flex:1; max-width:90px } }
+
+/* ---------- PIRÂMIDE / PERFIL NO CADASTRO DO PRODUTO ---------- */
+.pyr-ed, .pyr-tags { margin:6px 0 4px; padding:16px; border:1px solid #e4dfd0; border-radius:16px; background:#fff }
+.pyr-ttl { margin:0 0 2px; font-weight:800; font-size:15px }
+.pyr-cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:12px 0 }
+.pyr-col { display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:12px; background:#f5f2eb; min-width:0 }
+.pyr-col > b { font-size:14px } .pyr-col > small { color:var(--a-mute); font-size:12px; margin-top:-6px }
+.pyr-col ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px }
+.pyr-col li { display:grid; grid-template-columns:34px minmax(0,1fr) auto auto; align-items:center; gap:6px; padding:5px 6px; border-radius:10px; background:#fff; border:1px solid transparent; font-size:13px }
+.pyr-col li.ph { border-color:#9bc400; background:#f7fbe3 } .pyr-col li.none { display:block; color:var(--a-mute); text-align:center; background:none; padding:10px 0 }
+.pyr-col li img, .pyr-col li i { width:34px; height:34px; border-radius:8px; object-fit:cover; background:#eee }
+.pyr-col li span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.pyr-col li button { width:34px; height:34px; border:0; border-radius:8px; background:#efece3; cursor:pointer; font-size:14px } .pyr-col li button:disabled { opacity:.3 }
+.pyr-col select, .pyr-own input { height:44px; border:1px solid #d6cfbb; border-radius:10px; padding:0 10px; background:#fff; font-size:14px; width:100%; min-width:0 }
+.pyr-own { display:flex; gap:6px } .pyr-own button { flex:none; height:44px; padding:0 12px; border:0; border-radius:10px; background:var(--a-ink); color:#fff; font-weight:700; cursor:pointer }
+.pyr-prev { margin-top:10px; padding:14px; border-radius:12px; background:#f5f2eb } .pyr-prev > small { display:block; margin-bottom:8px; color:var(--a-mute) }
+.pyr-tags > div { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px }
+.pyr-tags button { height:42px; padding:0 16px; border:1px solid #d6cfbb; border-radius:999px; background:#fff; font-size:14px; font-weight:600; cursor:pointer; text-transform:capitalize } .pyr-tags button.on { background:var(--a-ink); border-color:var(--a-ink); color:#fff }
+@media (max-width:760px) { .pyr-cols { grid-template-columns:1fr } }
