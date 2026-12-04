@@ -44,17 +44,17 @@ export default function PyramidEditor({ id, value, onChange }: { id: string; val
               {!value[k].length && <li className="none">Nenhum ingrediente</li>}
             </ul>
             <select value="" onChange={e => { add(i, e.target.value); e.target.value = '' }} aria-label={`Adicionar em ${TITLES[i]}`}>
-              <option value="">+ Escolher ingrediente</option>
+              <option value="">+ Ingrediente</option>
               {INGREDIENTES.filter(n => !value[k].includes(n)).map(n => <option key={n}>{n}</option>)}
             </select>
             <div className="pyr-own">
-              <input value={txt[i]} placeholder="Outro (sem foto)" maxLength={40} onChange={e => setTxt(t => t.map((x, j) => (j === i ? e.target.value : x)))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(i, txt[i]); setTxt(t => t.map((x, j) => (j === i ? '' : x))) } }} />
+              <input value={txt[i]} placeholder="Outro" maxLength={40} onChange={e => setTxt(t => t.map((x, j) => (j === i ? e.target.value : x)))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(i, txt[i]); setTxt(t => t.map((x, j) => (j === i ? '' : x))) } }} />
               <button type="button" onClick={() => { add(i, txt[i]); setTxt(t => t.map((x, j) => (j === i ? '' : x))) }}>Adicionar</button>
             </div>
           </div>
         ))}
       </div>
-      <p className="muted">Aparecem na pirâmide as {PHOTOS[0]} primeira foto de Saída, {PHOTOS[1]} de Corpo e {PHOTOS[2]} de Fundo (os marcados em verde). Use ↑ para escolher quais.</p>
+      <p className="muted">Na pirâmide cabem {PHOTOS[0]} foto em Saída, {PHOTOS[1]} em Corpo e {PHOTOS[2]} em Fundo (as marcadas em verde). Use ↑ para escolher quais. Ingrediente em "Outro" aparece só com o nome.</p>
       {any && <div className="pyr-prev"><small>Como vai aparecer na loja</small><NotePyramid p={{ id: id || 'novo', notes: notesOf(value), pyramid: value }} /></div>}
     </div>
   )

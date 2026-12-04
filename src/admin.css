@@ -163,7 +163,7 @@
 .pyr-col li button { width:34px; height:34px; border:0; border-radius:8px; background:#efece3; cursor:pointer; font-size:14px } .pyr-col li button:disabled { opacity:.3 }
 .pyr-col select, .pyr-own input { height:44px; border:1px solid #d6cfbb; border-radius:10px; padding:0 10px; background:#fff; font-size:14px; width:100%; min-width:0 }
 .pyr-own { display:flex; gap:6px } .pyr-own button { flex:none; height:44px; padding:0 12px; border:0; border-radius:10px; background:var(--a-ink); color:#fff; font-weight:700; cursor:pointer }
-.pyr-prev { margin-top:10px; padding:14px; border-radius:12px; background:#f5f2eb } .pyr-prev > small { display:block; margin-bottom:8px; color:var(--a-mute) }
+.pyr-prev { margin-top:10px; padding:16px; border-radius:12px; background:#0e0e10 } .pyr-prev > small { display:block; margin-bottom:8px; color:#b9b6ac }
 .pyr-tags > div { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px }
 .pyr-tags button { height:42px; padding:0 16px; border:1px solid #d6cfbb; border-radius:999px; background:#fff; font-size:14px; font-weight:600; cursor:pointer; text-transform:capitalize } .pyr-tags button.on { background:var(--a-ink); border-color:var(--a-ink); color:#fff }
 @media (max-width:760px) { .pyr-cols { grid-template-columns:1fr } }
