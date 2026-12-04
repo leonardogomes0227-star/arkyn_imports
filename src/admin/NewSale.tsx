@@ -33,7 +33,7 @@ export default function NewSale() {
     if (over) return setMsg(`Estoque insuficiente de ${by(over.id)?.name}.`)
     setBusy(true); setMsg('')
     const { error } = await supabase!.from('orders').insert({
-      customer_name: name.trim(), phone: phone.trim(), delivery, items: lines, total, status: paid ? 'paid' : 'pending',
+      customer_name: name.trim(), phone: phone.trim(), phone_last4: phone.replace(/\D/g, '').slice(-4), delivery, items: lines, total, status: paid ? 'paid' : 'pending',
       subtotal, shipping, discount, payment, source: 'manual',
     })
     if (error) { setBusy(false); return setMsg(error.message + ' — rode supabase/ferramentas.sql no Supabase.') }
@@ -57,7 +57,7 @@ export default function NewSale() {
       <div className="adm-grid">
         <label>Cliente<input value={name} onChange={e => setName(e.target.value)} /></label>
         <label>WhatsApp<input value={phone} onChange={e => setPhone(e.target.value)} /></label>
-        <label>Entrega<input value={delivery === 'pickup' ? 'pickup' : delivery} onChange={e => setDelivery(e.target.value || 'pickup')} placeholder="pickup = retirada, ou a cidade" /></label>
+        <label>Entrega<select value={delivery} onChange={e => setDelivery(e.target.value)}><option value="pickup">Retirada na loja</option><option value="Coxim">Entrega em Coxim</option><option value="Correios/transportadora">Envio (Correios/transportadora)</option></select></label>
         <label>Pagamento<select value={payment} onChange={e => setPayment(e.target.value)}>{PAY.map(x => <option key={x}>{x}</option>)}</select></label>
         <label>Frete (R$)<input type="number" min="0" step="0.01" value={shipping} onChange={e => setShipping(Number(e.target.value))} /></label>
         <label>Desconto (R$)<input type="number" min="0" step="0.01" value={discount} onChange={e => setDiscount(Number(e.target.value))} /></label>
