@@ -68,8 +68,9 @@ async function melhorEnvio(toCep: string, lines: QLine[], s: Settings): Promise<
     if (!r.ok) return null
     const list = await r.json()
     if (!Array.isArray(list)) return null
+    const allow = String(s.shipCarriers ?? '').toLowerCase().split(',').map(t => t.trim()).filter(Boolean)
     const opts: ShipOption[] = list
-      .filter((x: { error?: unknown; price?: unknown; custom_price?: unknown }) => !x.error && Number(x.custom_price ?? x.price) > 0)
+      .filter((x: { error?: unknown; price?: unknown; custom_price?: unknown; name?: string; company?: { name?: string } }) => !x.error && Number(x.custom_price ?? x.price) > 0 && (!allow.length || allow.some(a => `${x.company?.name ?? ''} ${x.name ?? ''}`.toLowerCase().includes(a))))
       .map((x: { id: number; name: string; company?: { name?: string }; price: string; custom_price?: string; custom_delivery_time?: number; delivery_time?: number }) => ({
         id: `me-${x.id}`,
         label: `${x.company?.name && !x.name.includes(x.company.name) ? x.company.name + ' ' : ''}${x.name}`,

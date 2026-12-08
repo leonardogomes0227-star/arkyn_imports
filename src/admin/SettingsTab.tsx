@@ -45,6 +45,8 @@ export default function SettingsTab() {
       <p className="muted">Com o token do Melhor Envio configurado na Vercel, o valor vem dos Correios em tempo real. A tabela abaixo é a reserva (e vale se o token não estiver ativo).</p>
       <label>CEP de origem (de onde sai o pedido)<input inputMode="numeric" value={s.originCep ?? ''} onChange={e => setS({ ...s, originCep: e.target.value.replace(/\D/g, '').slice(0, 8) })} /></label>
       <label>Peso médio de cada item embalado (gramas)<input type="number" min="50" step="10" value={s.itemWeightG ?? 450} onChange={e => setS({ ...s, itemWeightG: Number(e.target.value) || 450 })} /></label>
+      <label>Transportadoras liberadas (separe por vírgula; vazio = todas)<input value={s.shipCarriers ?? ''} onChange={e => setS({ ...s, shipCarriers: e.target.value })} placeholder="correios, loggi, jadlog" /></label>
+      <p className="muted">Sem nota fiscal, deixe só "correios". Com nota fiscal (MEI/CNPJ) pode liberar as outras e o frete fica mais barato.</p>
       <label>Embalagem/manuseio somado ao frete (R$)<input type="number" min="0" step="0.5" value={s.shipHandlingFee ?? 0} onChange={e => setS({ ...s, shipHandlingFee: Number(e.target.value) })} /></label>
       <label>Frete grátis para fora a partir de R$ (0 = desativado)<input type="number" min="0" step="0.01" value={s.freeShippingOutsideFrom ?? 0} onChange={e => setS({ ...s, freeShippingOutsideFrom: Number(e.target.value) })} /></label>
       {(s.shipRegions ?? []).map((r, i) => (
