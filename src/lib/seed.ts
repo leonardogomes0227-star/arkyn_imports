@@ -89,6 +89,7 @@ export const DEFAULT_SETTINGS: Settings = {
   freeShippingOutsideFrom: 0,
   shipHandlingFee: 5,
   itemWeightG: 450,
+  shipCarriers: 'correios', // sem nota fiscal só os Correios aceitam declaração de conteúdo; libere outras quando tiver nota
   // Valores de referência (1 kg, a partir de Coxim - MS), com folga de segurança sobre o preço usual dos Correios (PAC).
   // Cada kg a mais custa +35% do valor base; a embalagem entra em "shipHandlingFee". Ajuste no painel > Configurações.
   shipRegions: [

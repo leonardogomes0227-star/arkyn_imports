@@ -40,6 +40,7 @@ export interface Settings {
   originCep?: string // CEP de onde sai o pedido
   freeShippingOutsideFrom?: number // 0 = sem frete grátis para fora
   shipHandlingFee?: number // embalagem/manuseio somado ao frete (R$)
+  shipCarriers?: string // transportadoras liberadas, separadas por vírgula (ex.: correios, loggi). Vazio = todas
   itemWeightG?: number // peso médio de cada item embalado (g)
   shipRegions?: ShipRegion[] // tabela usada quando a consulta automática não está disponível
 }
